@@ -135,6 +135,26 @@ section[id] { scroll-margin-top: 6rem; }
 .opcion-perfil strong { font-family: "Plus Jakarta Sans Variable", sans-serif; font-size: 1.12rem; }
 .opcion-perfil span { font-size: .92rem; line-height: 1.5; }
 .cuadricula-perfiles + .boton, .cuadricula-perfiles + .error { margin-top: 1.4rem; }
+.datos-perfil {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1rem;
+  margin: 1.4rem 0;
+}
+.datos-perfil legend { padding-inline: .5rem; font-weight: 650; }
+.datos-perfil label { display: grid; align-content: start; gap: .35rem; }
+.datos-perfil input, .datos-perfil select {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--borde);
+  border-radius: .5rem;
+  background: #fff;
+  padding: .5rem;
+  font: inherit;
+}
 .perfil-actual { color: var(--bosque); font-weight: 650; }
 .error { color: #93000a; }
 

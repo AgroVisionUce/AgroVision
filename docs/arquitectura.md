@@ -2,9 +2,11 @@
 
 El backend es un monolito modular organizado por contexto acotado. Identidad y Acceso es el primero. Los siguientes contextos incorporarán sus propios paquetes al lado de `identidad`.
 
-- `identidad/dominio` contiene el tipo `Perfil`.
-- `identidad/aplicacion` contiene `SeleccionarPerfil` y el puerto `AlmacenPerfiles`.
-- `identidad/infraestructura` conecta HTTP y la validación del token con el caso de uso. El adaptador de salida guarda el perfil en los metadatos públicos de Clerk, que el cliente puede leer y el servidor puede escribir.
+- `shared` contiene las expresiones comunes y el enum `Rol` que pueden consumir otros módulos.
+- `identidad/dominio` contiene el agregado `Usuario`, los tipos de perfil, las transiciones de estado y la interfaz `UsuarioRepository`.
+- `identidad/aplicacion` agrupa los casos de registro, sincronización, consulta, actualización y cambio de estado en `GestionUsuarios`. `SeleccionarPerfil` usa el puerto `AlmacenPerfiles` para asignar el perfil en Clerk.
+- `identidad/contract` expone `IdentityPublicApi` y `SesionActual` a los demás módulos.
+- `identidad/infraestructura` conecta HTTP, JWT y webhooks con la aplicación. El adaptador de Clerk guarda el perfil y el rol en los metadatos públicos que escribe el servidor. El repositorio local conserva los datos del perfil y el estado en memoria.
 
 El controlador toma el identificador del usuario de `sub` en el token. El frontend usa los metadatos para orientar la navegación. Spring Security autoriza cada ruta de la API a partir del token firmado.
 

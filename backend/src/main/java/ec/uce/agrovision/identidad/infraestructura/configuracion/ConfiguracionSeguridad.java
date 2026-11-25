@@ -4,9 +4,11 @@ import static ec.uce.agrovision.identidad.dominio.Perfil.AGRICULTOR;
 import static ec.uce.agrovision.identidad.dominio.Perfil.COMERCIANTE_MAYORISTA;
 import static ec.uce.agrovision.identidad.dominio.Perfil.TECNICO_AGRICOLA;
 
-import java.util.Arrays;
+import java.util.List;
 
 import ec.uce.agrovision.identidad.dominio.Perfil;
+import ec.uce.agrovision.identidad.dominio.EstadoUsuario;
+import ec.uce.agrovision.identidad.dominio.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,7 +16,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.JwtClaimValidator;
@@ -27,21 +28,26 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 class ConfiguracionSeguridad {
     @Bean
-    SecurityFilterChain rutas(HttpSecurity http) throws Exception {
+    SecurityFilterChain rutas(HttpSecurity http, UsuarioRepository usuarios) throws Exception {
         var converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(jwt -> Arrays.stream(Perfil.values())
-                .filter(perfil -> perfil.name().equals(jwt.getClaims().get("perfil")))
-                .<GrantedAuthority>map(perfil -> new SimpleGrantedAuthority(perfil.name()))
-                .toList());
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            var perfil = Perfil.desdeClaim(jwt.getClaims().get("perfil"));
+            var suspendido = usuarios.buscar(jwt.getSubject())
+                    .filter(usuario -> usuario.estado() == EstadoUsuario.SUSPENDIDO).isPresent();
+            return perfil == null || suspendido
+                    ? List.of() : List.of(new SimpleGrantedAuthority("ROLE_" + perfil.rol().name()));
+        });
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.POST, "/api/webhooks/clerk").permitAll()
+                        .requestMatchers("/auth/**", "/api/auth/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/identidad/perfil").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/agricultor/ping").hasAuthority(AGRICULTOR.name())
-                        .requestMatchers(HttpMethod.GET, "/api/comerciante/ping").hasAuthority(COMERCIANTE_MAYORISTA.name())
-                        .requestMatchers(HttpMethod.GET, "/api/tecnico/ping").hasAuthority(TECNICO_AGRICOLA.name())
+                        .requestMatchers(HttpMethod.GET, "/api/agricultor/ping").hasRole(AGRICULTOR.rol().name())
+                        .requestMatchers(HttpMethod.GET, "/api/comerciante/ping").hasRole(COMERCIANTE_MAYORISTA.rol().name())
+                        .requestMatchers(HttpMethod.GET, "/api/tecnico/ping").hasRole(TECNICO_AGRICOLA.rol().name())
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
                 .build();

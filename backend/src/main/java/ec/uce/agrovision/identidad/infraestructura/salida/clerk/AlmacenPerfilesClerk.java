@@ -52,7 +52,7 @@ public final class AlmacenPerfilesClerk implements AlmacenPerfiles {
     public void guardar(String usuario, Perfil perfil) {
         try {
             cliente.patch().uri("/users/{usuario}/metadata", usuario)
-                    .body(Map.of("public_metadata", Map.of("perfil", perfil.name())))
+                    .body(Map.of("public_metadata", Map.of("perfil", perfil.name(), "rol", perfil.rol().name())))
                     .retrieve().toBodilessEntity();
         } catch (RestClientException error) {
             throw new NoDisponible();
