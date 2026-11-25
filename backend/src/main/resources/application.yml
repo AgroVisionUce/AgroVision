@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: agrovision
+  jackson:
+    deserialization:
+      fail-on-numbers-for-enums: true
