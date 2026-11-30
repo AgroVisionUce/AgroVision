@@ -4,6 +4,10 @@ export const MENSAJES = {
   CERRAR_SESION: 'Cerrar sesión',
   CONTINUAR_PANEL: 'Continuar al panel',
   REINTENTAR: 'Reintentar',
+    PANEL: {
+    BIENVENIDA: 'Bienvenido',
+    BIENVENIDA_GENERICA: 'Bienvenido a AgroVision',
+  },
 
   AUTH: {
     MARCA: 'AgroVision',
