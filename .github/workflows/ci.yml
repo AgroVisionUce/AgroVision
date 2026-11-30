@@ -24,6 +24,19 @@ jobs:
           cache-dependency-path: backend/pom.xml
       - run: mvn -B verify
         working-directory: backend
+      - name: Exigir pruebas PostgreSQL ejecutadas
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          reports = list(Path('backend/target/failsafe-reports').glob('TEST-*IdentidadPostgresIT.xml'))
+          assert reports, 'Falta informe PostgreSQL IT'
+          for report in reports:
+              suite = ET.parse(report).getroot()
+              assert int(suite.attrib['tests']) >= 11, suite.attrib
+              assert int(suite.attrib.get('skipped', 0)) == 0, 'PostgreSQL IT omitidas: revisar Docker'
+          PY
 
   frontend:
     name: Frontend · npm build

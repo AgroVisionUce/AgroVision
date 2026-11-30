@@ -1,6 +1,23 @@
 spring:
   application:
     name: agrovision
+  datasource:
+    url: ${IDENTITY_DB_URL:jdbc:postgresql://localhost:5432/agrovision}
+    username: ${IDENTITY_DB_USER:agrovision}
+    password: ${IDENTITY_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    schemas: identidad
+    default-schema: identidad
+    locations: ${IDENTITY_FLYWAY_LOCATIONS:classpath:db/migration}
+    clean-disabled: true
   jackson:
     deserialization:
       fail-on-numbers-for-enums: true
