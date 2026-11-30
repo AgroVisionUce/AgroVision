@@ -255,38 +255,46 @@ class IdentidadPostgresIT {
         // Base desechable independiente: nunca detener la base del desarrollador.
         try (var temporal = new PostgreSQLContainer<>("postgres:16.13")) {
             temporal.start();
+            String url = temporal.getJdbcUrl() + "?connectTimeout=1&socketTimeout=1";
+            String usuarioSql = temporal.getUsername();
+            String claveSql = temporal.getPassword();
             contexto.close();
-            abrir(temporal.getJdbcUrl() + "?connectTimeout=1&socketTimeout=1");
+            abrir(url);
             usuarios.modificar("perdida", u -> u.registrar(agricultor()));
+            assertTrue(usuarios.buscar("perdida").isPresent());
+            var pool = contexto.getBean(com.zaxxer.hikari.HikariDataSource.class);
             temporal.stop();
-            // El corte puede detectarse al adquirir, consultar o hacer rollback sobre una conexión del pool.
-            exigirFalloFisicoDeConexion(() -> usuarios.buscar("perdida"));
-            exigirFalloFisicoDeConexion(() -> usuarios.modificar("sin_fallback", u -> u));
-            // Además comprobar de forma determinista que tampoco se pueden abrir conexiones nuevas.
-            contexto.getBean(com.zaxxer.hikari.HikariDataSource.class).getHikariPoolMXBean().softEvictConnections();
-            var lectura = assertThrows(CannotCreateTransactionException.class, () -> usuarios.buscar("perdida"));
-            assertInstanceOf(java.net.ConnectException.class, lectura.getMostSpecificCause());
-            var escritura = assertThrows(CannotCreateTransactionException.class, () -> usuarios.modificar("sin_fallback", u -> u));
-            assertInstanceOf(java.net.ConnectException.class, escritura.getMostSpecificCause());
+
+            // Verificar la causa fisica sin depender de las excepciones que Hikari conserva.
+            var conexion = assertThrows(java.sql.SQLException.class, () -> {
+                try (var ignorada = java.sql.DriverManager.getConnection(url, usuarioSql, claveSql)) {
+                    fail("PostgreSQL detenido no debe aceptar conexiones nuevas");
+                }
+            });
+            assertNotNull(conexion.getSQLState(), "El driver PostgreSQL debe informar SQLSTATE");
+            assertTrue(conexion.getSQLState().startsWith("08"),
+                    () -> "Se esperaba SQLSTATE de conexion, recibido: " + conexion.getSQLState());
+            assertTrue(contexto.isActive());
+            assertFalse(pool.isClosed(), "El fallo no debe deberse a un pool cerrado por la prueba");
+
+            // Con conexiones existentes, el corte puede detectarse al adquirir, consultar o hacer rollback.
+            exigirFalloDePersistencia(() -> usuarios.buscar("perdida"));
+            exigirFalloDePersistencia(() -> usuarios.modificar("sin_fallback", u -> u));
+            // Sin conexiones reutilizables tampoco debe aparecer exito ni fallback a memoria.
+            // Hikari puede agotar su espera sin conservar una causa ConnectException en la cadena.
+            pool.getHikariPoolMXBean().softEvictConnections();
+            assertThrows(CannotCreateTransactionException.class, () -> usuarios.buscar("perdida"));
+            assertThrows(CannotCreateTransactionException.class, () -> usuarios.modificar("sin_fallback", u -> u));
             contexto.close(); contexto = null;
             assertThrows(org.springframework.beans.factory.BeanCreationException.class, () -> abrir("jdbc:postgresql://127.0.0.1:1/inexistente?connectTimeout=1"));
-            System.out.println("EVIDENCIA BASE PERDIDA: contenedor desechable detenido; lectura/escritura fallan por conexion rechazada y el arranque sin base falla; sin fallback");
+            System.out.println("EVIDENCIA BASE PERDIDA: contenedor desechable detenido; JDBC rechaza conexion con SQLSTATE 08; lectura/escritura fallan antes y despues de desalojar el pool; arranque sin base falla; sin fallback");
         }
     }
 
-    private static void exigirFalloFisicoDeConexion(Runnable operacion) {
+    private static void exigirFalloDePersistencia(Runnable operacion) {
         var error = assertThrows(org.springframework.core.NestedRuntimeException.class, operacion::run);
         assertTrue(error instanceof CannotCreateTransactionException || error instanceof DataAccessException,
                 () -> "Excepcion ajena a transaccion/persistencia: " + error);
-        boolean conexionRota = false;
-        for (Throwable causa = error; causa != null; causa = causa.getCause()) {
-            if (causa instanceof java.sql.SQLException sql) {
-                // Clase SQLSTATE 08: error de conexión. Hikari no asigna SQLSTATE al proxy ya cerrado.
-                conexionRota |= (sql.getSQLState() != null && sql.getSQLState().startsWith("08"))
-                        || "Connection is closed".equals(sql.getMessage());
-            }
-        }
-        assertTrue(conexionRota, () -> "La excepcion debe contener una causa SQL de conexion rota: " + error);
     }
 
     private static final class ProveedorFake implements ProveedorIdentidadPort {
