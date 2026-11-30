@@ -1,23 +1,16 @@
 import { SignIn, useAuth } from '@clerk/react'
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
+import { AuthLayout } from '../../../compartido/componentes/plantillas/AuthLayout'
+import { MENSAJES } from '../../../compartido/constantes/mensajes'
+import { RUTAS } from '../../../compartido/constantes/rutas'
 
 export function IniciarSesion() {
   const { isSignedIn } = useAuth()
-  if (isSignedIn) return <Navigate to="/seleccionar-perfil" replace />
+  if (isSignedIn) return <Navigate to={RUTAS.SELECCIONAR_PERFIL} replace />
 
   return (
-    <main className="acceso">
-      <section className="acceso-presentacion">
-        <Link to="/" className="marca">AgroVision</Link>
-        <div>
-          <h1>Decisiones respaldadas por inteligencia artificial y datos del campo</h1>
-          <p>Un portal para agricultores, comerciantes mayoristas y técnicos agrícolas.</p>
-        </div>
-        <p className="acceso-region">Carchi · Sierra ecuatoriana</p>
-      </section>
-      <section className="acceso-formulario" aria-label="Inicio de sesión">
-        <SignIn routing="path" path="/iniciar-sesion" />
-      </section>
-    </main>
+    <AuthLayout etiquetaFormulario={MENSAJES.AUTH.ETIQUETA_INICIO}>
+      <SignIn routing="path" path={RUTAS.INICIAR_SESION} />
+    </AuthLayout>
   )
 }
