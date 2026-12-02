@@ -1,0 +1,441 @@
+{
+  "info": {
+    "name": "AgroVision | Usuarios de prueba con JWT",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Usa una cuenta distinta de Clerk Development para cada perfil. Inicia sesión en http://localhost:5173 y ejecuta await window.Clerk.session.getToken({ skipCache: true }) en la consola del navegador. Pega solo el JWT en el valor local de la variable del rol y ejecuta su carpeta de inmediato. Si recibes 401, obtén un JWT nuevo y verifica que el emisor y el origen coincidan con la configuración del backend. El registro público completo activa al agricultor y al comerciante."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "jwtAgricultor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jwtComerciante",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jwtTecnico",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Agricultor · VENDEDOR",
+      "description": "Usa el JWT de una cuenta de prueba distinta en jwtAgricultor. Ejecuta las solicitudes en orden.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{jwtAgricultor}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Registrar y activar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"perfil = AGRICULTOR\", function () { pm.expect(pm.response.json().perfil).to.eql(\"AGRICULTOR\"); });",
+                  "pm.test(\"rol = VENDEDOR\", function () { pm.expect(pm.response.json().rol).to.eql(\"VENDEDOR\"); });",
+                  "pm.test(\"estado = ACTIVO\", function () { pm.expect(pm.response.json().estado).to.eql(\"ACTIVO\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"perfil\": \"AGRICULTOR\",\n  \"nombre\": \"Agricultor de prueba\",\n  \"telefono\": \"0991234567\",\n  \"canton\": \"TULCAN\",\n  \"tipo\": \"INDIVIDUAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consultar sesión activa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"perfil = AGRICULTOR\", function () { pm.expect(pm.response.json().perfil).to.eql(\"AGRICULTOR\"); });",
+                  "pm.test(\"rol = VENDEDOR\", function () { pm.expect(pm.response.json().rol).to.eql(\"VENDEDOR\"); });",
+                  "pm.test(\"estado = ACTIVO\", function () { pm.expect(pm.response.json().estado).to.eql(\"ACTIVO\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Comprobar acceso a su ruta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agricultor/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agricultor",
+                "ping"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Comprobar rechazo en otra ruta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/comerciante/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "comerciante",
+                "ping"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comerciante · COMPRADOR",
+      "description": "Usa el JWT de una cuenta de prueba distinta en jwtComerciante. Ejecuta las solicitudes en orden.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{jwtComerciante}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Registrar y activar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"perfil = COMERCIANTE_MAYORISTA\", function () { pm.expect(pm.response.json().perfil).to.eql(\"COMERCIANTE_MAYORISTA\"); });",
+                  "pm.test(\"rol = COMPRADOR\", function () { pm.expect(pm.response.json().rol).to.eql(\"COMPRADOR\"); });",
+                  "pm.test(\"estado = ACTIVO\", function () { pm.expect(pm.response.json().estado).to.eql(\"ACTIVO\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"perfil\": \"COMERCIANTE_MAYORISTA\",\n  \"nombre\": \"Comerciante de prueba\",\n  \"telefono\": \"0981234567\",\n  \"canton\": \"MIRA\",\n  \"ruc\": \"1791234567001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consultar sesión activa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"perfil = COMERCIANTE_MAYORISTA\", function () { pm.expect(pm.response.json().perfil).to.eql(\"COMERCIANTE_MAYORISTA\"); });",
+                  "pm.test(\"rol = COMPRADOR\", function () { pm.expect(pm.response.json().rol).to.eql(\"COMPRADOR\"); });",
+                  "pm.test(\"estado = ACTIVO\", function () { pm.expect(pm.response.json().estado).to.eql(\"ACTIVO\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Comprobar acceso a su ruta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/comerciante/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "comerciante",
+                "ping"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Comprobar rechazo en otra ruta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agricultor/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agricultor",
+                "ping"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Técnico preautorizado · VALIDADOR",
+      "description": "Ejecuta esta carpeta solo con una cuenta técnica previamente autorizada y activa. La API bloquea el alta pública de técnicos (HTTP 403).",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{jwtTecnico}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Consultar sesión activa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"perfil = TECNICO_AGRICOLA\", function () { pm.expect(pm.response.json().perfil).to.eql(\"TECNICO_AGRICOLA\"); });",
+                  "pm.test(\"rol = VALIDADOR\", function () { pm.expect(pm.response.json().rol).to.eql(\"VALIDADOR\"); });",
+                  "pm.test(\"estado = ACTIVO\", function () { pm.expect(pm.response.json().estado).to.eql(\"ACTIVO\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Comprobar acceso a su ruta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tecnico/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tecnico",
+                "ping"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Comprobar rechazo en otra ruta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agricultor/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agricultor",
+                "ping"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
