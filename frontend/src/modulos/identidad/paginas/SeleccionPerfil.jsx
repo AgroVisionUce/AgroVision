@@ -1,109 +1,138 @@
 import { useState } from 'react'
 import { SignOutButton, useAuth, useUser } from '@clerk/react'
-import { Navigate } from 'react-router-dom'
-import { PublicHeader } from '../../../compartido/componentes/PublicHeader'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { AuthLayout } from '../../../compartido/componentes/plantillas/AuthLayout'
+import { Button } from '../../../compartido/componentes/atomos/Button'
+import { FormField } from '../../../compartido/componentes/atomos/FormField'
+import { Spinner } from '../../../compartido/componentes/atomos/Spinner'
+import { CANTONES, ESTADOS_CUENTA, PERFILES_PUBLICOS, TIPOS_AGRICULTOR } from '../../../compartido/constantes/catalogos'
+import { EXPRESIONES, LIMITES } from '../../../compartido/constantes/expresiones'
+import { MENSAJES } from '../../../compartido/constantes/mensajes'
+import { RUTAS } from '../../../compartido/constantes/rutas'
 import { guardarPerfil } from '../api/perfiles'
 import { OpcionPerfil } from '../componentes/OpcionPerfil'
-import { buscarPerfil, perfiles } from '../perfiles'
+import { destinoSesion, useSesion } from '../hooks/useSesion'
+import { perfiles } from '../perfiles'
 
-const cantones = {
-  TULCAN: 'Tulcán',
-  MONTUFAR: 'Montúfar',
-  BOLIVAR: 'Bolívar',
-  ESPEJO: 'Espejo',
-  MIRA: 'Mira',
-  SAN_PEDRO_DE_HUACA: 'San Pedro de Huaca',
+const perfilesPublicos = perfiles.filter((perfil) => PERFILES_PUBLICOS.includes(perfil.codigo))
+
+// Mismas reglas que RegistroPerfilRequest del backend
+function validar(datos, perfil) {
+  const errores = {}
+  const nombre = datos.nombre?.trim() ?? ''
+  if (!nombre) errores.nombre = MENSAJES.VALIDACION.REQUERIDO
+  else if (nombre.length > LIMITES.NOMBRE_MAX) errores.nombre = MENSAJES.VALIDACION.NOMBRE_LARGO
+  if (!EXPRESIONES.TELEFONO.test(datos.telefono ?? '')) errores.telefono = MENSAJES.VALIDACION.TELEFONO
+  if (!datos.canton) errores.canton = MENSAJES.VALIDACION.REQUERIDO
+  if (perfil === 'COMERCIANTE_MAYORISTA' && !EXPRESIONES.RUC.test(datos.ruc ?? '')) errores.ruc = MENSAJES.VALIDACION.RUC
+  return errores
 }
 
 export function SeleccionPerfil() {
   const { getToken } = useAuth()
-  const { isLoaded, isSignedIn, user } = useUser()
+  const { user } = useUser()
+  const navigate = useNavigate()
+  const { isSignedIn, cargando, sesion, error: errorSesion, recargar } = useSesion()
   const [seleccion, setSeleccion] = useState('')
+  const [errores, setErrores] = useState({})
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
-  const perfil = buscarPerfil(user?.publicMetadata.perfil)
 
-  if (!isLoaded) return <p className="contenedor seccion" role="status">Cargando sesión…</p>
-  if (!isSignedIn) return <Navigate to="/iniciar-sesion" replace />
-  if (perfil && !guardando && !error) return <Navigate to={perfil.ruta} replace />
+  if (cargando) return <AuthLayout etiquetaFormulario={MENSAJES.AUTH.ETIQUETA_PERFIL}><Spinner texto={MENSAJES.CARGANDO_SESION} /></AuthLayout>
+  if (!isSignedIn) return <Navigate to={RUTAS.INICIAR_SESION} replace />
+  if (errorSesion) {
+    return (
+      <AuthLayout etiquetaFormulario={MENSAJES.AUTH.ETIQUETA_PERFIL}>
+        <div>
+          <p role="alert" className="error">{errorSesion.message}</p>
+          <Button onClick={recargar}>{MENSAJES.REINTENTAR}</Button>
+        </div>
+      </AuthLayout>
+    )
+  }
+  if (sesion?.perfil) {
+    const destino = destinoSesion(sesion)
+    if (destino) return <Navigate to={destino} replace />
+    return (
+      <AuthLayout etiquetaFormulario={MENSAJES.AUTH.ETIQUETA_PERFIL}>
+        <div role="alert">
+          <h2>{MENSAJES.ESTADO_CUENTA.SUSPENDIDO_TITULO}</h2>
+          <p>{MENSAJES.ESTADO_CUENTA.SUSPENDIDO_TEXTO}</p>
+        </div>
+      </AuthLayout>
+    )
+  }
 
-  async function seleccionar(evento) {
+  async function enviar(evento) {
     evento.preventDefault()
     if (!seleccion || guardando) return
 
     const datos = Object.fromEntries(new FormData(evento.currentTarget))
+    const encontrados = validar(datos, seleccion)
+    setErrores(encontrados)
+    if (Object.keys(encontrados).length > 0) return
+
     setGuardando(true)
     setError('')
     try {
-      const token = await getToken()
-      if (!token) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.')
-      await guardarPerfil(token, { ...datos, perfil: seleccion })
-      const tokenActualizado = await getToken({ skipCache: true })
-      const usuarioActualizado = await user.reload()
-      if (!tokenActualizado || !buscarPerfil(usuarioActualizado.publicMetadata.perfil)) {
-        setError('Aún no pudimos confirmar tu perfil. Inténtalo de nuevo.')
+      const nueva = await guardarPerfil(await getToken(), {
+        perfil: seleccion,
+        nombre: datos.nombre.trim(),
+        telefono: datos.telefono,
+        canton: datos.canton,
+        tipo: seleccion === 'AGRICULTOR' ? datos.tipo : null,
+        ruc: seleccion === 'COMERCIANTE_MAYORISTA' ? datos.ruc : null,
+      })
+      await getToken({ skipCache: true })
+      if (nueva.estado === ESTADOS_CUENTA.SUSPENDIDO) {
+        recargar()
+        return
       }
+      navigate(destinoSesion(nueva), { replace: true })
     } catch (fallo) {
-      setError(fallo.message || 'No pudimos confirmar tu perfil. Inténtalo de nuevo.')
+      setError(fallo.message)
     } finally {
       setGuardando(false)
     }
   }
 
   return (
-    <>
-      <PublicHeader acciones={<SignOutButton redirectUrl="/"><button className="boton boton-secundario">Cerrar sesión</button></SignOutButton>} />
-      <main className="contenedor seccion">
-        <h1>Selecciona tu perfil</h1>
-        <p className="bajada">Elige el perfil que describe tu trabajo en la cadena de valor de la papa.</p>
-        <form onSubmit={seleccionar}>
+    <AuthLayout etiquetaFormulario={MENSAJES.AUTH.ETIQUETA_PERFIL}>
+      <div>
+        <h2>{MENSAJES.PERFIL.TITULO}</h2>
+        <p className="bajada">{MENSAJES.PERFIL.BAJADA}</p>
+        <form onSubmit={enviar} noValidate>
           <fieldset disabled={guardando} className="cuadricula-perfiles">
-            <legend className="solo-lectores">Perfiles disponibles</legend>
-            {perfiles.map((opcion) => (
+            <legend className="solo-lectores">{MENSAJES.PERFIL.LEYENDA_OPCIONES}</legend>
+            {perfilesPublicos.map((opcion) => (
               <OpcionPerfil key={opcion.codigo} perfil={opcion} seleccionado={seleccion === opcion.codigo} onChange={setSeleccion} />
             ))}
           </fieldset>
           {seleccion && (
             <fieldset disabled={guardando} className="datos-perfil">
-              <legend>Datos del perfil</legend>
-              <label>
-                Nombre completo o razón social
-                <input name="nombre" required maxLength={150} defaultValue={user.fullName || ''} />
-              </label>
-              <label>
-                Teléfono
-                <input name="telefono" type="tel" required pattern="[+]?[0-9]{7,15}" title="Entre 7 y 15 dígitos, con prefijo + opcional" />
-              </label>
-              <label>
-                Cantón
-                <select name="canton" required defaultValue="">
-                  <option value="" disabled>Selecciona un cantón</option>
-                  {Object.entries(cantones).map(([codigo, nombre]) => <option key={codigo} value={codigo}>{nombre}</option>)}
-                </select>
-              </label>
+              <legend>{MENSAJES.PERFIL.LEYENDA_DATOS}</legend>
+              <FormField etiqueta={MENSAJES.CAMPOS.NOMBRE} name="nombre" maxLength={LIMITES.NOMBRE_MAX} defaultValue={user?.fullName ?? ''} error={errores.nombre} />
+              <FormField etiqueta={MENSAJES.CAMPOS.TELEFONO} name="telefono" type="tel" inputMode="tel" ayuda={MENSAJES.CAMPOS.TELEFONO_AYUDA} error={errores.telefono} />
+              <FormField etiqueta={MENSAJES.CAMPOS.CANTON} name="canton" opciones={CANTONES} placeholder={MENSAJES.CAMPOS.CANTON_PLACEHOLDER} defaultValue="" error={errores.canton} />
               {seleccion === 'AGRICULTOR' && (
-                <label>
-                  Tipo de agricultor
-                  <select name="tipo" defaultValue="INDIVIDUAL">
-                    <option value="INDIVIDUAL">Individual</option>
-                    <option value="COOPERATIVA">Cooperativa</option>
-                  </select>
-                </label>
+                <FormField etiqueta={MENSAJES.CAMPOS.TIPO} name="tipo" opciones={TIPOS_AGRICULTOR} defaultValue={TIPOS_AGRICULTOR[0].codigo} />
               )}
               {seleccion === 'COMERCIANTE_MAYORISTA' && (
-                <label>
-                  RUC
-                  <input name="ruc" required inputMode="numeric" pattern="[0-9]{13}" maxLength={13} title="13 dígitos" />
-                </label>
+                <FormField etiqueta={MENSAJES.CAMPOS.RUC} name="ruc" inputMode="numeric" maxLength={LIMITES.RUC_LONGITUD} ayuda={MENSAJES.CAMPOS.RUC_AYUDA} error={errores.ruc} />
               )}
             </fieldset>
           )}
           {error && <p role="alert" className="error">{error}</p>}
-          <button type="submit" className="boton" disabled={!seleccion || guardando}>
-            {guardando ? 'Guardando…' : 'Continuar al panel'}
-          </button>
+          <div className="acciones">
+            <Button type="submit" disabled={!seleccion} cargando={guardando} textoCargando={MENSAJES.GUARDANDO}>
+              {MENSAJES.CONTINUAR_PANEL}
+            </Button>
+            <SignOutButton redirectUrl={RUTAS.INICIO}>
+              <Button type="button" variante="secundario">{MENSAJES.CERRAR_SESION}</Button>
+            </SignOutButton>
+          </div>
         </form>
-      </main>
-    </>
+      </div>
+    </AuthLayout>
   )
 }
