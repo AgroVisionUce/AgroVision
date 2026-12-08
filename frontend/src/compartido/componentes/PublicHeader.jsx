@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
+import { RUTAS } from '../constantes/rutas'
 
 export function PublicHeader({ acciones, mostrarNavegacion = false }) {
   return (
     <header className="cabecera">
       <div className="contenedor cabecera-interior">
-        <Link to="/" className="marca" aria-label="AgroVision, inicio">
+        <Link to={RUTAS.INICIO} className="marca" aria-label="AgroVision, inicio">
           AgroVision <small>Sierra Ecuador</small>
         </Link>
         {mostrarNavegacion && (
@@ -17,8 +18,8 @@ export function PublicHeader({ acciones, mostrarNavegacion = false }) {
         <div className="acciones">
           {acciones ?? (
             <>
-              <Link className="boton boton-secundario" to="/iniciar-sesion">Iniciar sesión</Link>
-              <Link className="boton" to="/crear-cuenta">Crear cuenta</Link>
+              <Link className="boton boton-secundario" to={RUTAS.INICIAR_SESION}>Iniciar sesión</Link>
+              <Link className="boton" to={RUTAS.CREAR_CUENTA}>Crear cuenta</Link>
             </>
           )}
         </div>

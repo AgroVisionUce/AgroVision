@@ -8,6 +8,7 @@ import { RutaPorPerfil } from '../modulos/identidad/rutas/RutaPorPerfil'
 import { perfiles } from '../modulos/identidad/perfiles'
 import { PanelPerfil } from '../modulos/paneles/paginas/PanelPerfil'
 import { PublicHeader } from '../compartido/componentes/PublicHeader'
+import { RUTAS } from '../compartido/constantes/rutas'
 
 function AccesoDisponible({ children }) {
   if (clavePublicaClerk) return children
@@ -24,10 +25,10 @@ function AccesoDisponible({ children }) {
 }
 
 export const rutas = [
-  { path: '/', element: <Landing /> },
-  { path: '/iniciar-sesion/*', element: <AccesoDisponible><IniciarSesion /></AccesoDisponible> },
-  { path: '/crear-cuenta/*', element: <AccesoDisponible><CrearCuenta /></AccesoDisponible> },
-  { path: '/seleccionar-perfil', element: <AccesoDisponible><SeleccionPerfil /></AccesoDisponible> },
+   { path: RUTAS.INICIO, element: <Landing /> },
+  { path: `${RUTAS.INICIAR_SESION}/*`, element: <AccesoDisponible><IniciarSesion /></AccesoDisponible> },
+  { path: `${RUTAS.CREAR_CUENTA}/*`, element: <AccesoDisponible><CrearCuenta /></AccesoDisponible> },
+  { path: RUTAS.SELECCIONAR_PERFIL, element: <AccesoDisponible><SeleccionPerfil /></AccesoDisponible> },
   ...perfiles.map((perfil) => ({
     path: perfil.ruta,
     element: (
@@ -36,5 +37,5 @@ export const rutas = [
       </AccesoDisponible>
     ),
   })),
-  { path: '*', element: <Navigate to="/" replace /> },
+  { path: '*', element: <Navigate to={RUTAS.INICIO} replace /> },
 ]
