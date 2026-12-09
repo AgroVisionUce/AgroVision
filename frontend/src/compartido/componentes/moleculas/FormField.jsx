@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { TextInput } from './TextInput'
+import { TextInput } from '../atomos/TextInput'
 
 export function FormField({ etiqueta, ayuda, error, ...inputProps }) {
   const id = useId()

@@ -1,5 +1,5 @@
 import { SignOutButton, useUser } from '@clerk/react'
-import { PublicHeader } from '../../../compartido/componentes/PublicHeader'
+import { PublicHeader } from '../../../compartido/componentes/organismos/PublicHeader'
 import { Button } from '../../../compartido/componentes/atomos/Button'
 import { MENSAJES } from '../../../compartido/constantes/mensajes'
 import { RUTAS } from '../../../compartido/constantes/rutas'

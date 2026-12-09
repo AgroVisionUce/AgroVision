@@ -7,7 +7,7 @@ import { SeleccionPerfil } from '../modulos/identidad/paginas/SeleccionPerfil'
 import { RutaPorPerfil } from '../modulos/identidad/rutas/RutaPorPerfil'
 import { perfiles } from '../modulos/identidad/perfiles'
 import { PanelPerfil } from '../modulos/paneles/paginas/PanelPerfil'
-import { PublicHeader } from '../compartido/componentes/PublicHeader'
+import { PublicHeader } from '../compartido/componentes/organismos/PublicHeader'
 import { RUTAS } from '../compartido/constantes/rutas'
 
 function AccesoDisponible({ children }) {

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { PublicHeader } from '../../../compartido/componentes/PublicHeader'
-import { PublicFooter } from '../../../compartido/componentes/PublicFooter'
+import { PublicHeader } from '../../../compartido/componentes/organismos/PublicHeader'
+import { PublicFooter } from '../../../compartido/componentes/organismos/PublicFooter'
 import { perfiles } from '../../identidad/perfiles'
 import { RUTAS } from '../../../compartido/constantes/rutas'
 

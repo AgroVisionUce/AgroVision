@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
-import { RUTAS } from '../constantes/rutas'
-
+import { RUTAS } from '../../constantes/rutas'
 export function PublicHeader({ acciones, mostrarNavegacion = false }) {
   return (
     <header className="cabecera">
