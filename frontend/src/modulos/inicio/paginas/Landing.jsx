@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PublicHeader } from '../../../compartido/componentes/organismos/PublicHeader'
-import { PublicFooter } from '../../../compartido/componentes/organismos/PublicFooter'
+import { PublicLayout } from '../../../compartido/componentes/plantillas/PublicLayout'
 import { perfiles } from '../../identidad/perfiles'
 import { RUTAS } from '../../../compartido/constantes/rutas'
 
@@ -15,7 +14,7 @@ const plazas = [
 export default function Landing() {
   return (
     <>
-      <PublicHeader mostrarNavegacion />
+      <PublicLayout mostrarNavegacion>
       <main>
         <section className="portada">
           <div className="contenedor portada-interior">
@@ -90,7 +89,7 @@ export default function Landing() {
           </div>
         </section>
       </main>
-      <PublicFooter />
+       </PublicLayout>
     </>
   )
 }
