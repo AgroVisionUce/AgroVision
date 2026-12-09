@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '@clerk/react'
 import { obtenerSesion } from '../api/perfiles'
-import { buscarPerfil } from '../perfiles'
-import { ESTADOS_CUENTA } from '../../../compartido/constantes/catalogos'
+import { buscarPerfil, ESTADOS_CUENTA } from '../perfiles'
 import { RUTAS } from '../../../compartido/constantes/rutas'
 
 // Consulta GET /api/auth/me: el backend decide perfil y estado, no el frontend

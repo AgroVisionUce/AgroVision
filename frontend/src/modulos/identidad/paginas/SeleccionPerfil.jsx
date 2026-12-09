@@ -5,16 +5,15 @@ import { AuthLayout } from '../../../compartido/componentes/plantillas/AuthLayou
 import { Button } from '../../../compartido/componentes/atomos/Button'
 import { FormField } from '../../../compartido/componentes/moleculas/FormField'
 import { Spinner } from '../../../compartido/componentes/atomos/Spinner'
-import { CANTONES, ESTADOS_CUENTA, PERFILES_PUBLICOS, TIPOS_AGRICULTOR } from '../../../compartido/constantes/catalogos'
+import { CANTONES } from '../../../compartido/constantes/catalogos'
 import { EXPRESIONES, LIMITES } from '../../../compartido/constantes/expresiones'
 import { MENSAJES } from '../../../compartido/constantes/mensajes'
 import { RUTAS } from '../../../compartido/constantes/rutas'
 import { guardarPerfil } from '../api/perfiles'
 import { OpcionPerfil } from '../componentes/OpcionPerfil'
 import { destinoSesion, useSesion } from '../hooks/useSesion'
-import { perfiles } from '../perfiles'
+import { ESTADOS_CUENTA, PERFIL, perfilesPublicos, TIPOS_AGRICULTOR } from '../perfiles'
 
-const perfilesPublicos = perfiles.filter((perfil) => PERFILES_PUBLICOS.includes(perfil.codigo))
 
 // Mismas reglas que RegistroPerfilRequest del backend
 function validar(datos, perfil) {
@@ -24,7 +23,7 @@ function validar(datos, perfil) {
   else if (nombre.length > LIMITES.NOMBRE_MAX) errores.nombre = MENSAJES.VALIDACION.NOMBRE_LARGO
   if (!EXPRESIONES.TELEFONO.test(datos.telefono ?? '')) errores.telefono = MENSAJES.VALIDACION.TELEFONO
   if (!datos.canton) errores.canton = MENSAJES.VALIDACION.REQUERIDO
-  if (perfil === 'COMERCIANTE_MAYORISTA' && !EXPRESIONES.RUC.test(datos.ruc ?? '')) errores.ruc = MENSAJES.VALIDACION.RUC
+  if (perfil === PERFIL.COMERCIANTE_MAYORISTA && !EXPRESIONES.RUC.test(datos.ruc ?? '')) errores.ruc = MENSAJES.VALIDACION.RUC
   return errores
 }
 
@@ -80,8 +79,8 @@ export function SeleccionPerfil() {
         nombre: datos.nombre.trim(),
         telefono: datos.telefono,
         canton: datos.canton,
-        tipo: seleccion === 'AGRICULTOR' ? datos.tipo : null,
-        ruc: seleccion === 'COMERCIANTE_MAYORISTA' ? datos.ruc : null,
+        tipo: seleccion === PERFIL.AGRICULTOR ? datos.tipo : null,
+        ruc: seleccion === PERFIL.COMERCIANTE_MAYORISTA ? datos.ruc : null,
       })
       await getToken({ skipCache: true })
       if (nueva.estado === ESTADOS_CUENTA.SUSPENDIDO) {
@@ -114,10 +113,10 @@ export function SeleccionPerfil() {
               <FormField etiqueta={MENSAJES.CAMPOS.NOMBRE} name="nombre" maxLength={LIMITES.NOMBRE_MAX} defaultValue={user?.fullName ?? ''} error={errores.nombre} />
               <FormField etiqueta={MENSAJES.CAMPOS.TELEFONO} name="telefono" type="tel" inputMode="tel" ayuda={MENSAJES.CAMPOS.TELEFONO_AYUDA} error={errores.telefono} />
               <FormField etiqueta={MENSAJES.CAMPOS.CANTON} name="canton" opciones={CANTONES} placeholder={MENSAJES.CAMPOS.CANTON_PLACEHOLDER} defaultValue="" error={errores.canton} />
-              {seleccion === 'AGRICULTOR' && (
+              {seleccion === PERFIL.AGRICULTOR && (
                 <FormField etiqueta={MENSAJES.CAMPOS.TIPO} name="tipo" opciones={TIPOS_AGRICULTOR} defaultValue={TIPOS_AGRICULTOR[0].codigo} />
               )}
-              {seleccion === 'COMERCIANTE_MAYORISTA' && (
+              {seleccion === PERFIL.COMERCIANTE_MAYORISTA && (
                 <FormField etiqueta={MENSAJES.CAMPOS.RUC} name="ruc" inputMode="numeric" maxLength={LIMITES.RUC_LONGITUD} ayuda={MENSAJES.CAMPOS.RUC_AYUDA} error={errores.ruc} />
               )}
             </fieldset>
