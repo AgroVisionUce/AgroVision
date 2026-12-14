@@ -32,7 +32,7 @@ export function SeleccionPerfil() {
   const { user } = useUser()
   const navigate = useNavigate()
   const { isSignedIn, cargando, sesion, error: errorSesion, recargar } = useSesion()
-  const [seleccion, setSeleccion] = useState('')
+  const [perfilSolicitado, setPerfilSolicitado] = useState('')
   const [errores, setErrores] = useState({})
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
@@ -64,10 +64,10 @@ export function SeleccionPerfil() {
 
   async function enviar(evento) {
     evento.preventDefault()
-    if (!seleccion || guardando) return
+    if (!perfilSolicitado || guardando) return
 
     const datos = Object.fromEntries(new FormData(evento.currentTarget))
-    const encontrados = validar(datos, seleccion)
+    const encontrados = validar(datos, perfilSolicitado)
     setErrores(encontrados)
     if (Object.keys(encontrados).length > 0) return
 
@@ -75,12 +75,12 @@ export function SeleccionPerfil() {
     setError('')
     try {
       const nueva = await guardarPerfil(await getToken(), {
-        perfil: seleccion,
+        perfil: perfilSolicitado,
         nombre: datos.nombre.trim(),
         telefono: datos.telefono,
         canton: datos.canton,
-        tipo: seleccion === PERFIL.AGRICULTOR ? datos.tipo : null,
-        ruc: seleccion === PERFIL.COMERCIANTE_MAYORISTA ? datos.ruc : null,
+        tipo: perfilSolicitado === PERFIL.AGRICULTOR ? datos.tipo : null,
+        ruc: perfilSolicitado === PERFIL.COMERCIANTE_MAYORISTA ? datos.ruc : null,
       })
       await getToken({ skipCache: true })
       if (nueva.estado === ESTADOS_CUENTA.SUSPENDIDO) {
@@ -104,26 +104,26 @@ export function SeleccionPerfil() {
           <fieldset disabled={guardando} className="cuadricula-perfiles">
             <legend className="solo-lectores">{MENSAJES.PERFIL.LEYENDA_OPCIONES}</legend>
             {perfilesPublicos.map((opcion) => (
-              <OpcionPerfil key={opcion.codigo} perfil={opcion} seleccionado={seleccion === opcion.codigo} onChange={setSeleccion} />
+              <OpcionPerfil key={opcion.codigo} perfil={opcion} seleccionado={perfilSolicitado === opcion.codigo} onChange={setPerfilSolicitado} />
             ))}
           </fieldset>
-          {seleccion && (
+          {perfilSolicitado && (
             <fieldset disabled={guardando} className="datos-perfil">
               <legend>{MENSAJES.PERFIL.LEYENDA_DATOS}</legend>
               <FormField etiqueta={MENSAJES.CAMPOS.NOMBRE} name="nombre" maxLength={LIMITES.NOMBRE_MAX} defaultValue={user?.fullName ?? ''} error={errores.nombre} />
               <FormField etiqueta={MENSAJES.CAMPOS.TELEFONO} name="telefono" type="tel" inputMode="tel" ayuda={MENSAJES.CAMPOS.TELEFONO_AYUDA} error={errores.telefono} />
               <FormField etiqueta={MENSAJES.CAMPOS.CANTON} name="canton" opciones={CANTONES} placeholder={MENSAJES.CAMPOS.CANTON_PLACEHOLDER} defaultValue="" error={errores.canton} />
-              {seleccion === PERFIL.AGRICULTOR && (
+              {perfilSolicitado === PERFIL.AGRICULTOR && (
                 <FormField etiqueta={MENSAJES.CAMPOS.TIPO} name="tipo" opciones={TIPOS_AGRICULTOR} defaultValue={TIPOS_AGRICULTOR[0].codigo} />
               )}
-              {seleccion === PERFIL.COMERCIANTE_MAYORISTA && (
+              {perfilSolicitado === PERFIL.COMERCIANTE_MAYORISTA && (
                 <FormField etiqueta={MENSAJES.CAMPOS.RUC} name="ruc" inputMode="numeric" maxLength={LIMITES.RUC_LONGITUD} ayuda={MENSAJES.CAMPOS.RUC_AYUDA} error={errores.ruc} />
               )}
             </fieldset>
           )}
           {error && <p role="alert" className="error">{error}</p>}
           <div className="acciones">
-            <Button type="submit" disabled={!seleccion} cargando={guardando} textoCargando={MENSAJES.GUARDANDO}>
+            <Button type="submit" disabled={!perfilSolicitado} cargando={guardando} textoCargando={MENSAJES.GUARDANDO}>
               {MENSAJES.CONTINUAR_PANEL}
             </Button>
             <SignOutButton redirectUrl={RUTAS.INICIO}>
