@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { MENSAJES } from '../../constantes/mensajes'
-import { RUTAS } from '../../constantes/rutas'
+import { MENSAJES } from '../../../compartido/constantes/mensajes'
+import { RUTAS } from '../../../compartido/constantes/rutas'
 
 export function AuthLayout({ etiquetaFormulario, children }) {
   return (

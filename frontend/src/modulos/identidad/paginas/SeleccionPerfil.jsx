@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { SignOutButton, useAuth, useUser } from '@clerk/react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { AuthLayout } from '../../../compartido/componentes/plantillas/AuthLayout'
+import { AuthLayout } from '../plantillas/AuthLayout'
 import { Button } from '../../../compartido/componentes/atomos/Button'
 import { FormField } from '../../../compartido/componentes/moleculas/FormField'
 import { Spinner } from '../../../compartido/componentes/atomos/Spinner'

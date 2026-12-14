@@ -1,6 +1,6 @@
 import { SignIn, useAuth } from '@clerk/react'
 import { Navigate } from 'react-router-dom'
-import { AuthLayout } from '../../../compartido/componentes/plantillas/AuthLayout'
+import { AuthLayout } from '../plantillas/AuthLayout'
 import { MENSAJES } from '../../../compartido/constantes/mensajes'
 import { RUTAS } from '../../../compartido/constantes/rutas'
 

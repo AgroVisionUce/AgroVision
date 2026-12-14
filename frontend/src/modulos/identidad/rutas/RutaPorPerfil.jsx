@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom'
-import { AuthLayout } from '../../../compartido/componentes/plantillas/AuthLayout'
+import { AuthLayout } from '../plantillas/AuthLayout'
 import { Button } from '../../../compartido/componentes/atomos/Button'
 import { Spinner } from '../../../compartido/componentes/atomos/Spinner'
 import { MENSAJES } from '../../../compartido/constantes/mensajes'
