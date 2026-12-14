@@ -107,6 +107,7 @@ export function SeleccionPerfil() {
               <OpcionPerfil key={opcion.codigo} perfil={opcion} seleccionado={perfilSolicitado === opcion.codigo} onChange={setPerfilSolicitado} />
             ))}
           </fieldset>
+          <p className="campo-ayuda">{MENSAJES.PERFIL.AVISO_TECNICO}</p>
           {perfilSolicitado && (
             <fieldset disabled={guardando} className="datos-perfil">
               <legend>{MENSAJES.PERFIL.LEYENDA_DATOS}</legend>

@@ -24,6 +24,7 @@ export const MENSAJES = {
     BAJADA: 'Elige el perfil que describe tu trabajo en la cadena de valor de la papa.',
     LEYENDA_OPCIONES: 'Perfiles disponibles',
     LEYENDA_DATOS: 'Datos del perfil',
+    AVISO_TECNICO: '¿Eres Técnico Agrícola? Tu acceso lo habilita un responsable autorizado de AgroVision.',
   },
 
   CAMPOS: {
