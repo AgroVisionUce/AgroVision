@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { PublicHeader } from '../../../compartido/componentes/PublicHeader'
-import { PublicFooter } from '../../../compartido/componentes/PublicFooter'
+import { PublicLayout } from '../../../compartido/componentes/plantillas/PublicLayout'
 import { perfiles } from '../../identidad/perfiles'
+import { RUTAS } from '../../../compartido/constantes/rutas'
 
 const plazas = [
   ['Carchi', 'Tulcán · Montúfar', 'Superchola', '$17,50'],
@@ -14,7 +14,7 @@ const plazas = [
 export default function Landing() {
   return (
     <>
-      <PublicHeader mostrarNavegacion />
+      <PublicLayout mostrarNavegacion>
       <main>
         <section className="portada">
           <div className="contenedor portada-interior">
@@ -23,8 +23,8 @@ export default function Landing() {
               <h1>Protege tu cultivo con IA, monitorea tus lotes y decide el <em>mejor momento</em> para vender o comprar.</h1>
               <p className="bajada">AgroVision conecta a productores de papa andina, comerciantes mayoristas y técnicos agrícolas de la Sierra ecuatoriana.</p>
               <div className="acciones portada-acciones">
-                <Link to="/crear-cuenta" className="boton">Crear cuenta</Link>
-                <Link to="/iniciar-sesion" className="boton boton-secundario">Iniciar sesión</Link>
+                <Link to={RUTAS.CREAR_CUENTA} className="boton">Crear cuenta</Link>
+                <Link to={RUTAS.INICIAR_SESION} className="boton boton-secundario">Iniciar sesión</Link>
               </div>
             </div>
             <aside className="vista-campo" aria-labelledby="vista-titulo">
@@ -85,11 +85,11 @@ export default function Landing() {
           <div className="llamada">
             <h2>Únete a AgroVision</h2>
             <p>Crea tu cuenta para acceder al panel de tu perfil.</p>
-            <Link to="/crear-cuenta" className="boton boton-claro">Crear cuenta</Link>
+              <Link to={RUTAS.CREAR_CUENTA} className="boton boton-claro">Crear cuenta</Link>
           </div>
         </section>
       </main>
-      <PublicFooter />
+       </PublicLayout>
     </>
   )
 }
