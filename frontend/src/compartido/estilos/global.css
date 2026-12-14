@@ -190,3 +190,7 @@ section[id] { scroll-margin-top: 6rem; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
 .campo-ayuda { color: var(--tinta-suave); }
 .datos-perfil [aria-invalid="true"] { border-color: #ba1a1a; }
+#root { min-height: 100dvh; display: flex; flex-direction: column; }
+.pie { margin-top: auto; }
+/* Selección de perfil: solo 2 perfiles públicos, las tarjetas ocupan el ancho disponible */
+form .cuadricula-perfiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
